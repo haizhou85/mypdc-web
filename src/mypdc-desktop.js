@@ -7,6 +7,7 @@
 	const isDesk = () => window.innerWidth >= MIN && window.innerWidth > window.innerHeight;
 	let moved = null; // 移到右栏的节点和原来的位置
 	let placeholder;
+	let right = null, rightMoved = null; // 右栏滚动框
 
 	function searchBox() { return document.querySelector('.edit-box .search-box'); }
 
@@ -28,10 +29,24 @@
 			placeholder = MyPDC.el('div', { class: 'mypdc-desk-empty' }, '👈 点左边队伍里的队员（头像、潜觉或觉醒），在这里编辑；右边随时可以搜索宠物。');
 			searchBox()?.closest('.edit-box')?.after(placeholder);
 		}
+		// 右栏：编辑框、提示、页脚放进一个固定在屏幕上、自己滚动的框（整页不再上下滚，不会滚到空白处）
+		const eb = document.querySelector('.edit-box');
+		if (eb && !rightMoved) {
+			if (!right) right = MyPDC.el('div', { class: 'mypdc-desk-right' });
+			const nodes = [eb, placeholder, document.querySelector('.mypdc-footer')].filter(Boolean);
+			rightMoved = nodes.map(n => ({ n, parent: n.parentNode, next: n.nextSibling }));
+			eb.before(right);
+			right.append(...nodes);
+		}
 		sizeHead();
 	}
 	function leave() {
 		document.body.classList.remove('mypdc-desk');
+		if (rightMoved) {
+			rightMoved.slice().reverse().forEach(({ n, parent, next }) => parent.insertBefore(n, next && next.parentNode === parent ? next : null));
+			right?.remove();
+			rightMoved = null;
+		}
 		if (moved) {
 			moved.slice().reverse().forEach(({ n, parent, next }) => parent.insertBefore(n, next && next.parentNode === parent ? next : null));
 			document.querySelector('.mypdc-desk-results')?.remove();
@@ -76,6 +91,7 @@
 			const sb = searchBox(); if (sb && !sb.open) sb.open = true;
 			const open = !box.classList.contains('display-none');
 			if (wasOpen && !open && !MyPDC.noAutoScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+			if (open !== wasOpen && right) right.scrollTop = 0; // 开始 / 结束编辑：右栏回到顶部（“清空条件”那张卡）
 			if (open !== wasOpen) document.body.classList.remove('mypdc-browse');
 			wasOpen = open;
 		})
@@ -94,7 +110,7 @@
 		if (box?.classList.contains('display-none')) document.body.classList.add('mypdc-browse');
 	}, true);
 
-	MyPDC.desk = { isDesk };
+	MyPDC.desk = { isDesk, right: () => right };
 })();
 
 // 点队员的觉醒（本体或辅助那一列）：打开这个队员的编辑（手机和电脑都适用）

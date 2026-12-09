@@ -268,6 +268,8 @@ const MyPDC = (function () {
 				evs.forEach(ev => window.addEventListener(ev, stop, { once: true, passive: true }));
 				const align = () => {
 					if (userMoved || MyPDC.noAutoScroll) return false;
+					// 电脑布局：右栏是独立滚动的框，编辑时停在顶部（“清空条件”那张卡），不滚整页
+					if (document.body.classList.contains('mypdc-desk')) { const r = MyPDC.desk?.right?.(); if (r) r.scrollTop = 0; return false; }
 					// 点潜觉时滚到潜觉那一行，其他情况滚到宠物信息卡片
 					const card = document.querySelector(target === 'latent' ? '.edit-box .setting-box .row-mon-latent' : '.edit-box .monsterinfo-box');
 					if (!card?.offsetParent) return true;

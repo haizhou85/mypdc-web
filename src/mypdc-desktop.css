@@ -122,11 +122,11 @@ body.mypdc-desk .mypdc-result-fab { display: none !important; }
 
 /* 没在编辑时的提示（右栏） */
 .mypdc-desk-empty { display: none; }
-body.mypdc-desk > .mypdc-desk-empty {
+body.mypdc-desk .mypdc-desk-empty {
 	grid-column: 2; display: block; margin-top: 12px; padding: 16px 20px;
 	border: 2px dashed #cdbfae; border-radius: var(--desk-radius); color: #8a7765; text-align: center; font-size: 14px;
 }
-body.mypdc-desk:has(.edit-box:not(.display-none)) > .mypdc-desk-empty { display: none; }
+body.mypdc-desk:has(.edit-box:not(.display-none)) .mypdc-desk-empty { display: none; }
 
 /* 底部 */
 body.mypdc-desk > .mypdc-footer, body.mypdc-desk > .mypdc-install { grid-column: 1 / -1; }
@@ -166,6 +166,17 @@ body.mypdc-desk.mypdc-browse .edit-box.display-none > .setting-box { display: bl
 body.mypdc-desk.mypdc-browse .edit-box.display-none > .sticky-box { margin-top: 12px; border-radius: var(--desk-radius) var(--desk-radius) 0 0; border-top: none; padding-top: 12px; }
 body.mypdc-desk.mypdc-browse .edit-box.display-none > .setting-box { border-radius: 0 0 var(--desk-radius) var(--desk-radius); padding-bottom: 14px; }
 body.mypdc-desk.mypdc-browse .edit-box.display-none .row-mon-latent { display: none !important; }
-body.mypdc-desk.mypdc-browse > .mypdc-desk-empty { display: none; }
+body.mypdc-desk.mypdc-browse .mypdc-desk-empty { display: none; }
 /* 底部声明放在右栏下面，不被左边固定的队伍盖住 */
-body.mypdc-desk > .mypdc-footer { grid-column: 2; margin: 16px 0 8px; position: relative; z-index: 1; }
+body.mypdc-desk .mypdc-desk-right > .mypdc-footer { margin: 16px 0 8px; position: relative; z-index: 1; }
+
+/* 右栏：固定在屏幕上、自己滚动（和左栏一样），整页不再上下滚 */
+body.mypdc-desk > .mypdc-desk-right {
+	grid-column: 2; grid-row: 2 / 200; align-self: start;
+	position: sticky; top: var(--mypdc-head, 60px);
+	max-height: calc(100vh - var(--mypdc-head, 60px));
+	overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin;
+	padding-bottom: 8px; box-sizing: border-box;
+}
+/* 电脑布局下编辑框常驻右栏：关卡伤害模拟按钮不要跟着编辑状态隐藏 */
+body.mypdc-desk:not(.mypdc-panel-open) .mypdc-open-btn.mypdc-open-inline { display: inline-flex !important; }
