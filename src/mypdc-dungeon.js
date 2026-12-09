@@ -226,6 +226,7 @@
 			if (editing) body.append(renderEditor());
 			else {
 				body.append(renderTeam());
+				if (MyPDC.check && cur) body.append(MyPDC.check.box());
 				if (MyPDC.damage) body.append(MyPDC.damage.box());
 				if (cur) body.append(renderDungeon(cur.data || {}));
 			}
@@ -553,7 +554,7 @@
 		} finally { [dge.stage, dge.brokens, dge.benefit] = saved; }
 	}
 	MyPDC.dungeon = {
-		open, withDge, headIcon, floorStage, render,
+		open, withDge, headIcon, floorStage, render, teamInfo, hit, MECH,
 		get state() { return state; },
 		get data() { return cur?.data || null; },
 		teamIndex: () => Math.min(state.teamIdx, (formation?.teams?.length || 1) - 1),

@@ -853,3 +853,20 @@ body.mypdc-capturing .team-latents .latents::before { content: none !important; 
 .mypdc-dg-mech-w { color: #888; font-size: 12px; overflow-wrap: anywhere; }
 .mypdc-dg-floor + .mypdc-dg-enemy-title { margin-top: 2px; }
 .mypdc-dg-edit-mechs { margin: 4px 0 6px; padding-left: 6px; border-left: 3px solid #b9b0e8; }
+
+/* 关卡检查 */
+.mypdc-chk > summary { cursor: pointer; font-weight: bold; }
+.mypdc-chk-opts { font-size: 13px; }
+.mypdc-chk-acts { font-size: 12px; margin: 4px 0; }
+.mypdc-chk-acts summary { cursor: pointer; color: #888; }
+.mypdc-chk-act { margin: 2px 0; overflow-wrap: anywhere; }
+.mypdc-chk-list { display: flex; flex-direction: column; gap: 2px; margin: 4px 0; }
+.mypdc-chk-row { display: flex; gap: 6px; align-items: flex-start; padding: 3px 4px; border-radius: 4px; font-size: 13px; }
+.mypdc-chk-bad { background: rgba(211,47,47,.10); }
+.mypdc-chk-warn { background: rgba(239,108,0,.10); }
+.mypdc-chk-floor { min-width: 3.2em; flex: none; font-weight: bold; }
+.mypdc-chk-icon { flex: none; }
+.mypdc-chk-body { min-width: 0; overflow-wrap: anywhere; }
+.mypdc-chk-who { color: #888; font-size: 12px; }
+.mypdc-chk-sub { font-weight: bold; margin-top: 8px; font-size: 13px; }
+.mypdc-chk-dmg summary { cursor: pointer; }
