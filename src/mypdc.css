@@ -870,3 +870,25 @@ body.mypdc-capturing .team-latents .latents::before { content: none !important; 
 .mypdc-chk-who { color: #888; font-size: 12px; }
 .mypdc-chk-sub { font-weight: bold; margin-top: 8px; font-size: 13px; }
 .mypdc-chk-dmg summary { cursor: pointer; }
+
+/* 参考队伍 */
+.mypdc-rt > summary { cursor: pointer; font-weight: bold; }
+.mypdc-rt-opts select { max-width: 70vw; }
+.mypdc-rt-sub { font-weight: bold; font-size: 13px; margin: 6px 0 2px; }
+.mypdc-rt-partner { display: flex; gap: 6px; align-items: flex-start; margin: 2px 0; }
+.mypdc-rt-label { flex: none; width: 2.5em; font-size: 12px; color: #888; padding-top: 6px; }
+.mypdc-rt-icons { display: flex; flex-wrap: wrap; gap: 4px; }
+.mypdc-rt-count { display: inline-flex; align-items: center; gap: 1px; font-size: 11px; margin-right: 4px; }
+.mypdc-rt-count .mypdc-dg-head { line-height: 0; }
+.mypdc-rt-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.mypdc-rt-item { border-top: 1px solid rgba(128,128,128,.25); padding-top: 6px; }
+.mypdc-rt-team { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; max-width: 360px; }
+.mypdc-rt-slot { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.mypdc-rt-lead { background: rgba(185,176,232,.18); border-radius: 4px; }
+.mypdc-rt-member .monster, .mypdc-rt-member a { zoom: .55; }
+.mypdc-rt-assist .monster, .mypdc-rt-assist a { zoom: .38; }
+.mypdc-rt-count .mypdc-rt-member .monster, .mypdc-rt-count .mypdc-rt-member a { zoom: .45; }
+.mypdc-rt-noassist { display: block; height: 38px; }
+.mypdc-rt-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; margin-top: 3px; }
+.mypdc-rt-title { font-weight: bold; overflow-wrap: anywhere; }
+.mypdc-rt-by { color: #888; }

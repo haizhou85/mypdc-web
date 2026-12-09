@@ -226,6 +226,8 @@
 			if (editing) body.append(renderEditor());
 			else {
 				body.append(renderTeam());
+				const rt = MyPDC.refteams && cur ? MyPDC.refteams.box() : null;
+				if (rt) body.append(rt);
 				if (MyPDC.check && cur) body.append(MyPDC.check.box());
 				if (MyPDC.damage) body.append(MyPDC.damage.box());
 				if (cur) body.append(renderDungeon(cur.data || {}));
@@ -557,6 +559,7 @@
 		open, withDge, headIcon, floorStage, render, teamInfo, hit, MECH,
 		get state() { return state; },
 		get data() { return cur?.data || null; },
+		get name() { return cur?.name || ''; },
 		teamIndex: () => Math.min(state.teamIdx, (formation?.teams?.length || 1) - 1),
 	};
 })();
