@@ -93,8 +93,8 @@ PY
 patch service-worker.js "	const url = new URL(event.request.url);
 	const pathname = url.pathname;" "	const url = new URL(event.request.url);
 	if (url.origin !== location.origin) return;
-	// 页面和本站自定义的 mypdc-* 文件：联网优先（断网时才用缓存），网站更新后第一次打开就是新版本
-	if (event.request.mode === \"navigate\" || /\\/mypdc-[^/]*$/.test(url.pathname)) {
+	// 页面和本站自定义的 mypdc*.css / mypdc-*.js 文件：联网优先（断网时才用缓存），网站更新后第一次打开就是新版本
+	if (event.request.mode === \"navigate\" || /\\/mypdc[^/]*$/.test(url.pathname)) {
 		// Cloudflare Pages 会把 solo.html 跳转到 /solo；Safari 不接受“经过跳转”的页面响应，所以复制成一个干净的响应再返回
 		const clean = async res => {
 			if (!res || !res.redirected) return res;

@@ -72,7 +72,11 @@
 		const name = D.name;
 		const b = el('details', { class: 'mypdc-box mypdc-rt' });
 		b.open = !!st.open;
-		b.addEventListener('toggle', () => { st.open = b.open; saveSt(); if (b.open && !db) fetchDb(); });
+		b.addEventListener('toggle', () => {
+			if (st.open === b.open) return; // 重新渲染时设置 open 也会触发 toggle
+			st.open = b.open; saveSt();
+			if (!db) fetchDb(); else D.render(); // 展开时内容是按需生成的，要重新渲染一次
+		});
 		if (!db) {
 			fetchDb();
 			b.append(el('summary', null, '📚 参考队伍', el('span', { class: 'mypdc-dmg-hint' }, ' 读取中…')));
