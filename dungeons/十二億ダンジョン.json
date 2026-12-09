@@ -1,0 +1,107 @@
+{
+ "name": "十二億ダンジョン",
+ "server": "ja",
+ "data": {
+  "rev": 1,
+  "area": "其他常驻高难",
+  "note": "",
+  "floors": [
+   {
+    "name": "1F",
+    "enemies": []
+   },
+   {
+    "name": "2F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "awoken",
+      "t": "解觉醒 3 回合",
+      "w": "先制后"
+     }
+    ]
+   },
+   {
+    "name": "3F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "shield",
+      "t": "准备减伤或提高最大 HP",
+      "w": "首次转珠前 · 敌首动 2000 万"
+     }
+    ]
+   },
+   {
+    "name": "4F",
+    "enemies": []
+   },
+   {
+    "name": "5F",
+    "enemies": []
+   },
+   {
+    "name": "6F",
+    "enemies": []
+   },
+   {
+    "name": "7F",
+    "enemies": []
+   },
+   {
+    "name": "8F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "shield",
+      "t": "准备减伤或提高最大 HP",
+      "w": "首次转珠前 · 敌首动 2800 万"
+     }
+    ]
+   },
+   {
+    "name": "9F",
+    "enemies": []
+   },
+   {
+    "name": "10F",
+    "enemies": []
+   },
+   {
+    "name": "11F",
+    "enemies": []
+   },
+   {
+    "name": "12F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "void",
+      "t": "应对白盾",
+      "w": "先制 · 2 面 × 300 亿"
+     }
+    ]
+   },
+   {
+    "name": "13F",
+    "enemies": []
+   },
+   {
+    "name": "14F",
+    "enemies": []
+   },
+   {
+    "name": "BOSS",
+    "enemies": [],
+    "stage": 15,
+    "mech": [
+     {
+      "k": "void",
+      "t": "留两次破盾手段或火力",
+      "w": "先制、超根性各 1 面 × 1500 亿"
+     }
+    ]
+   }
+  ]
+ }
+}

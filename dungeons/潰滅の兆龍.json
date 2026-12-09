@@ -1,0 +1,83 @@
+{
+ "name": "潰滅の兆龍",
+ "server": "ja",
+ "data": {
+  "rev": 1,
+  "area": "其他常驻高难",
+  "note": "攻略只记录了 BOSS 的低血量斩杀，其余楼层待补。",
+  "floors": [
+   {
+    "name": "1F",
+    "enemies": []
+   },
+   {
+    "name": "2F",
+    "enemies": []
+   },
+   {
+    "name": "3F",
+    "enemies": []
+   },
+   {
+    "name": "4F",
+    "enemies": []
+   },
+   {
+    "name": "5F",
+    "enemies": []
+   },
+   {
+    "name": "6F",
+    "enemies": []
+   },
+   {
+    "name": "7F",
+    "enemies": []
+   },
+   {
+    "name": "8F",
+    "enemies": []
+   },
+   {
+    "name": "9F",
+    "enemies": []
+   },
+   {
+    "name": "10F",
+    "enemies": []
+   },
+   {
+    "name": "11F",
+    "enemies": []
+   },
+   {
+    "name": "12F",
+    "enemies": []
+   },
+   {
+    "name": "13F",
+    "enemies": []
+   },
+   {
+    "name": "14F",
+    "enemies": []
+   },
+   {
+    "name": "15F",
+    "enemies": []
+   },
+   {
+    "name": "BOSS",
+    "enemies": [],
+    "stage": 16,
+    "mech": [
+     {
+      "k": "danger",
+      "t": "一次打过 10% 血线并击杀",
+      "w": "Boss HP ≤ 10% 触发低血量斩杀"
+     }
+    ]
+   }
+  ]
+ }
+}

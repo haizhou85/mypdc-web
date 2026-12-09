@@ -1,0 +1,97 @@
+{
+ "name": "守霊の天体・水星の守護者",
+ "server": "ja",
+ "data": {
+  "rev": 1,
+  "area": "守霊の天体",
+  "note": "",
+  "floors": [
+   {
+    "name": "1F",
+    "enemies": []
+   },
+   {
+    "name": "2F",
+    "enemies": []
+   },
+   {
+    "name": "3F",
+    "enemies": []
+   },
+   {
+    "name": "4F",
+    "enemies": []
+   },
+   {
+    "name": "5F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "awoken",
+      "t": "解觉醒 7 回合",
+      "w": "先制后"
+     }
+    ]
+   },
+   {
+    "name": "6F",
+    "enemies": []
+   },
+   {
+    "name": "7F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "void",
+      "t": "应对白盾",
+      "w": "先制 · 1 面 × 1500 亿"
+     }
+    ]
+   },
+   {
+    "name": "8F",
+    "enemies": []
+   },
+   {
+    "name": "9F",
+    "enemies": []
+   },
+   {
+    "name": "10F",
+    "enemies": []
+   },
+   {
+    "name": "11F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "shield",
+      "t": "准备减伤或提高最大 HP",
+      "w": "敌第 5 动前 · 5869 万"
+     },
+     {
+      "k": "awoken",
+      "t": "留解觉醒 1 回合、改版",
+      "w": "第 5 动后 · 封觉醒、全版暗"
+     }
+    ]
+   },
+   {
+    "name": "12F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "void",
+      "t": "应对白盾",
+      "w": "先制 · 1 面 × 1000 亿"
+     }
+    ]
+   },
+   {
+    "name": "BOSS",
+    "enemies": [],
+    "stage": 13
+   }
+  ]
+ }
+}

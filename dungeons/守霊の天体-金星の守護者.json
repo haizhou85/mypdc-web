@@ -1,0 +1,99 @@
+{
+ "name": "守霊の天体・金星の守護者",
+ "server": "ja",
+ "data": {
+  "rev": 1,
+  "area": "守霊の天体",
+  "note": "",
+  "floors": [
+   {
+    "name": "1F",
+    "enemies": []
+   },
+   {
+    "name": "2F",
+    "enemies": []
+   },
+   {
+    "name": "3F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "awoken",
+      "t": "解觉醒 1 回合",
+      "w": "先制后"
+     }
+    ]
+   },
+   {
+    "name": "4F",
+    "enemies": []
+   },
+   {
+    "name": "5F",
+    "enemies": []
+   },
+   {
+    "name": "6F",
+    "enemies": []
+   },
+   {
+    "name": "7F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "shield",
+      "t": "开减伤盾",
+      "w": "击杀前 · 覆盖下一层 300% 先制"
+     }
+    ]
+   },
+   {
+    "name": "8F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "shield",
+      "t": "减伤须已生效",
+      "w": "先制 · 当前 HP 的 300%"
+     }
+    ]
+   },
+   {
+    "name": "9F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "awoken",
+      "t": "留解觉醒 1 回合",
+      "w": "超根性后"
+     }
+    ]
+   },
+   {
+    "name": "10F",
+    "enemies": []
+   },
+   {
+    "name": "11F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "void",
+      "t": "应对白盾",
+      "w": "先制 · 3 面 × 900 亿"
+     }
+    ]
+   },
+   {
+    "name": "12F",
+    "enemies": []
+   },
+   {
+    "name": "BOSS",
+    "enemies": [],
+    "stage": 13
+   }
+  ]
+ }
+}

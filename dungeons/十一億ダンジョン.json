@@ -1,0 +1,114 @@
+{
+ "name": "十一億ダンジョン",
+ "server": "ja",
+ "data": {
+  "rev": 1,
+  "area": "其他常驻高难",
+  "note": "",
+  "floors": [
+   {
+    "name": "1F",
+    "enemies": []
+   },
+   {
+    "name": "2F",
+    "enemies": []
+   },
+   {
+    "name": "3F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "awoken",
+      "t": "解觉醒 1 回合",
+      "w": "先制后"
+     }
+    ]
+   },
+   {
+    "name": "4F",
+    "enemies": []
+   },
+   {
+    "name": "5F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "void",
+      "t": "应对白盾",
+      "w": "先制 · 2 面 × 600 亿"
+     }
+    ]
+   },
+   {
+    "name": "6F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "board",
+      "t": "留改版或解觉醒 2 回合",
+      "w": "超根性后按分支 · 全版光或封觉醒"
+     }
+    ]
+   },
+   {
+    "name": "7F",
+    "enemies": []
+   },
+   {
+    "name": "8F",
+    "enemies": []
+   },
+   {
+    "name": "9F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "board",
+      "t": "留改版",
+      "w": "超根性后 · 全版暗或光"
+     }
+    ]
+   },
+   {
+    "name": "10F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "awoken",
+      "t": "解觉醒 2 回合",
+      "w": "先制后"
+     }
+    ]
+   },
+   {
+    "name": "11F",
+    "enemies": []
+   },
+   {
+    "name": "12F",
+    "enemies": []
+   },
+   {
+    "name": "13F",
+    "enemies": []
+   },
+   {
+    "name": "14F",
+    "enemies": []
+   },
+   {
+    "name": "BOSS",
+    "enemies": [],
+    "stage": 15,
+    "mech": [
+     {
+      "k": "void",
+      "t": "应对白盾",
+      "w": "先制 · 3 面 × 600 亿"
+     }
+    ]
+   }
+  ]
+ }
+}

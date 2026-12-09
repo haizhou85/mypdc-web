@@ -1,0 +1,98 @@
+{
+ "name": "再臨の超星・伍窮の億兆龍",
+ "server": "ja",
+ "data": {
+  "rev": 1,
+  "area": "再臨の超星",
+  "note": "",
+  "floors": [
+   {
+    "name": "1F",
+    "enemies": []
+   },
+   {
+    "name": "2F",
+    "enemies": []
+   },
+   {
+    "name": "3F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "awoken",
+      "t": "解觉醒 2 回合",
+      "w": "先制后"
+     }
+    ]
+   },
+   {
+    "name": "4F",
+    "enemies": []
+   },
+   {
+    "name": "5F",
+    "enemies": []
+   },
+   {
+    "name": "6F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "awoken",
+      "t": "解觉醒 2 回合",
+      "w": "先制后"
+     }
+    ]
+   },
+   {
+    "name": "7F",
+    "enemies": []
+   },
+   {
+    "name": "8F",
+    "enemies": []
+   },
+   {
+    "name": "9F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "void",
+      "t": "应对白盾",
+      "w": "指定分支先制 · 3 面 × 500 亿"
+     },
+     {
+      "k": "awoken",
+      "t": "留解觉醒或解禁消 2 回合",
+      "w": "超根性后按分支 · 禁消为木、回复"
+     }
+    ]
+   },
+   {
+    "name": "10F",
+    "enemies": []
+   },
+   {
+    "name": "11F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "void",
+      "t": "应对白盾",
+      "w": "先制 · 6 面 × 450 亿"
+     },
+     {
+      "k": "awoken",
+      "t": "留解觉醒 1 回合",
+      "w": "第 7 动后"
+     }
+    ]
+   },
+   {
+    "name": "BOSS",
+    "enemies": [],
+    "stage": 12
+   }
+  ]
+ }
+}

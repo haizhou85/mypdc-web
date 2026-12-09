@@ -1,0 +1,93 @@
+{
+ "name": "ピクセルスプライツ",
+ "server": "ja",
+ "data": {
+  "rev": 1,
+  "area": "其他常驻高难",
+  "note": "",
+  "floors": [
+   {
+    "name": "1F",
+    "enemies": []
+   },
+   {
+    "name": "2F",
+    "enemies": []
+   },
+   {
+    "name": "3F",
+    "enemies": []
+   },
+   {
+    "name": "4F",
+    "enemies": []
+   },
+   {
+    "name": "5F",
+    "enemies": []
+   },
+   {
+    "name": "6F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "void",
+      "t": "留破盾",
+      "w": "首动后 · 1 面 × 1500 亿"
+     }
+    ]
+   },
+   {
+    "name": "7F",
+    "enemies": []
+   },
+   {
+    "name": "8F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "bind",
+      "t": "解禁消 3 回合",
+      "w": "先制 · 回复"
+     }
+    ]
+   },
+   {
+    "name": "9F",
+    "enemies": []
+   },
+   {
+    "name": "10F",
+    "enemies": []
+   },
+   {
+    "name": "11F",
+    "enemies": []
+   },
+   {
+    "name": "12F",
+    "enemies": []
+   },
+   {
+    "name": "13F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "awoken",
+      "t": "留解觉醒 3 回合",
+      "w": "HP ≤ 50% 后"
+     }
+    ]
+   },
+   {
+    "name": "14F",
+    "enemies": []
+   },
+   {
+    "name": "BOSS",
+    "enemies": [],
+    "stage": 15
+   }
+  ]
+ }
+}

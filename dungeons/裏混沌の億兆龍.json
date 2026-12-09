@@ -1,0 +1,83 @@
+{
+ "name": "裏混沌の億兆龍",
+ "server": "ja",
+ "data": {
+  "rev": 1,
+  "area": "其他常驻高难",
+  "note": "攻略只记录了 B3 的特殊动作，其余楼层待补。",
+  "floors": [
+   {
+    "name": "1F",
+    "enemies": []
+   },
+   {
+    "name": "2F",
+    "enemies": []
+   },
+   {
+    "name": "3F",
+    "enemies": [],
+    "mech": [
+     {
+      "k": "danger",
+      "t": "留补 Buff、覆盖降攻的技能",
+      "w": "究極ゼローグ超根性 · 虚无波动、装备无效、降攻，随后进入倒计时"
+     }
+    ]
+   },
+   {
+    "name": "4F",
+    "enemies": []
+   },
+   {
+    "name": "5F",
+    "enemies": []
+   },
+   {
+    "name": "6F",
+    "enemies": []
+   },
+   {
+    "name": "7F",
+    "enemies": []
+   },
+   {
+    "name": "8F",
+    "enemies": []
+   },
+   {
+    "name": "9F",
+    "enemies": []
+   },
+   {
+    "name": "10F",
+    "enemies": []
+   },
+   {
+    "name": "11F",
+    "enemies": []
+   },
+   {
+    "name": "12F",
+    "enemies": []
+   },
+   {
+    "name": "13F",
+    "enemies": []
+   },
+   {
+    "name": "14F",
+    "enemies": []
+   },
+   {
+    "name": "15F",
+    "enemies": []
+   },
+   {
+    "name": "BOSS",
+    "enemies": [],
+    "stage": 16
+   }
+  ]
+ }
+}

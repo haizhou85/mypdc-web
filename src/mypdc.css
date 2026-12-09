@@ -831,3 +831,25 @@ body.mypdc-capturing .team-latents .latents::before { content: none !important; 
 .mypdc-collage-head { display: flex; align-items: center; gap: 10px; height: 44px; margin-bottom: 6px; }
 .mypdc-collage-head canvas { width: 54px; height: 40px; flex: none; }
 .mypdc-collage-title { font-size: 22px; font-weight: bold; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* 关卡行动轴（每层要准备的技能） */
+.mypdc-dg-mechsum { border: 1px solid rgba(128,128,128,.35); border-radius: 6px; padding: 6px 8px; margin: 8px 0; }
+.mypdc-dg-mechsum-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.mypdc-dg-mechsum-list { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+.mypdc-dg-mechsum-item { display: inline-flex; align-items: center; gap: 4px; }
+.mypdc-dg-mechsum-floors { color: #888; }
+.mypdc-dg-legend { font-size: 12px; color: #888; margin-top: 4px; }
+.mypdc-dg-legend summary { cursor: pointer; }
+.mypdc-dg-mk { display: inline-block; min-width: 1.6em; padding: 0 3px; text-align: center; border-radius: 4px; color: #fff; font-size: 12px; font-weight: bold; line-height: 1.6; flex: none; }
+.mypdc-dg-mk-red { background: #d32f2f; } .mypdc-dg-mk-purple { background: #7b1fa2; } .mypdc-dg-mk-blue { background: #1565c0; }
+.mypdc-dg-mk-gray { background: #757575; } .mypdc-dg-mk-green { background: #2e7d32; } .mypdc-dg-mk-orange { background: #ef6c00; }
+.mypdc-dg-mk-teal { background: #00838f; } .mypdc-dg-mk-darkred { background: #6d1b1b; }
+.mypdc-dg-floor { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 4px 6px; border-left: 3px solid #b9b0e8; background: rgba(185,176,232,.12); }
+.mypdc-dg-floor-empty { padding-top: 2px; padding-bottom: 2px; opacity: .7; }
+.mypdc-dg-floor-name { font-weight: bold; min-width: 3.2em; flex: none; }
+.mypdc-dg-mechs { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mypdc-dg-mech { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.mypdc-dg-mech-t { font-weight: bold; }
+.mypdc-dg-mech-w { color: #888; font-size: 12px; overflow-wrap: anywhere; }
+.mypdc-dg-floor + .mypdc-dg-enemy-title { margin-top: 2px; }
+.mypdc-dg-edit-mechs { margin: 4px 0 6px; padding-left: 6px; border-left: 3px solid #b9b0e8; }

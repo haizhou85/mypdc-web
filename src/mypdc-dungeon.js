@@ -17,10 +17,37 @@
 		['defUp', '加防', 'blue'], ['resolve', '根性', 'blue'], ['statusVoid', '状态无效', 'blue'], ['enrage', '攻击UP', 'blue'],
 	];
 	const TAG = Object.fromEntries(TAGS.map(t => [t[0], t]));
+	// 行动轴（每层要准备的技能）：[种类, 图标字, 速查里的名称, 颜色]
+	const MECHS = [
+		['awoken', '觉', '解觉醒', 'red'], ['bind', '禁', '解禁消', 'purple'], ['shield', '盾', '减伤／生存', 'blue'], ['void', '白', '白盾', 'gray'],
+		['board', '盘', '改版', 'green'], ['hp', 'HP', 'HP 上限', 'orange'], ['wave', '波', '虚无波动', 'teal'], ['danger', '险', '特殊／斩杀', 'darkred'],
+	];
+	const MECH = Object.fromEntries(MECHS.map(m => [m[0], m]));
+	// 速查也把写在别的种类里的“顺便要做”算进去（例如“留解觉醒 3 回合、解禁消 2 回合”）
+	const MECH_ALSO = { awoken: /解觉醒/, bind: /解禁消/, board: /改版/ };
+	// 关卡选单：按区域分组、按攻略顺序排列
+	const AREAS = [
+		['天空の僭域', ['天穹の神王', '霧雨の魔王', '風雲の龍王']],
+		['奈落の重界', ['珊瑚の龍王', '大樹の霊王', '紅蓮の機王']],
+		['守霊の天体', ['太陽の守護者', '月の守護者', '金星の守護者', '水星の守護者', '木星の守護者']],
+		['鳳凰', ['轟爆の鳳凰帝']],
+		['其他常驻高难', ['十三億ダンジョン', 'ピクセルスプライツ', '十二億ダンジョン', '十一億ダンジョン', '裏未知の新星ラッシュ', '十億ダンジョン', '裏混沌の億兆龍', '潰滅の兆龍']],
+		['再臨の超星', ['伍窮の億兆龍', '星砕の兆龍', '深遠の万龍', '浄罪の千龍', '煉燼の百龍']],
+	];
+	function dungeonPlace(name) {
+		const short = String(name || '').split('・').pop();
+		for (let a = 0; a < AREAS.length; a++) {
+			const i = AREAS[a][1].indexOf(short);
+			if (i >= 0) return { area: AREAS[a][0], order: a * 100 + i };
+		}
+		const pre = String(name || '').includes('・') ? String(name).split('・')[0] : '其他';
+		const a = AREAS.findIndex(x => x[0] === pre);
+		return { area: pre, order: (a >= 0 ? a : AREAS.length) * 100 + 99 };
+	}
 	// 属性减伤潜觉：普通 1%（id 6~10）、+版 2.5%（id 32~36）
 	const LATENT = [[6, 7, 8, 9, 10], [32, 33, 34, 35, 36]];
 
-	const state = Object.assign({ id: 0, teamIdx: 0, awokenBind: false, includeProb: false, startHp: 100, brokens: 0 }, load('dungeon-state', {}));
+	const state = Object.assign({ id: 0, teamIdx: 0, awokenBind: false, includeProb: false, startHp: 100, brokens: 0, showMech: true }, load('dungeon-state', {}));
 	const saveState = () => save('dungeon-state', Object.assign({}, state, { brokens: 0 }));
 
 	let list = null;        // 关卡列表
@@ -207,9 +234,14 @@
 	}
 
 	function renderBar() {
+		const groups = new Map();
+		(list || []).map(d => Object.assign({ d }, dungeonPlace(d.name)))
+			.sort((a, b) => a.order - b.order || a.d.name.localeCompare(b.d.name))
+			.forEach(x => { if (!groups.has(x.area)) groups.set(x.area, []); groups.get(x.area).push(x.d); });
 		const sel = el('select', { class: 'mypdc-dg-select', onchange: e => openDungeon(+e.target.value) },
 			el('option', { value: 0 }, list ? (list.length ? '— 选择关卡 —' : '还没有关卡') : '读取中…'),
-			(list || []).map(d => el('option', { value: d.id, selected: d.id === state.id }, d.name)));
+			[...groups].map(([area, ds]) => el('optgroup', { label: area },
+				ds.map(d => el('option', { value: d.id, selected: d.id === state.id }, d.name.includes('・') ? d.name.split('・').pop() : d.name)))));
 		const bar = el('div', { class: 'mypdc-row mypdc-dg-bar' }, sel);
 		if (isAdmin && !editing) {
 			bar.append(
@@ -272,7 +304,13 @@
 		if (data.atkRate > 0 && data.atkRate < 1) wrap.append(el('div', { class: 'mypdc-dg-benefit' },
 			`【超重力】攻击力 ×${data.atkRate}`, el('span', { class: 'mypdc-dg-skill-note' }, '有浮游觉醒的队员 ×50（伤害模拟里已计入）')));
 		if (cur?.data?.note) wrap.append(el('div', { class: 'mypdc-dg-note' }, cur.data.note));
-		(data.floors || []).forEach(fl => (fl.enemies || []).forEach(en => {
+		const hasMech = (data.floors || []).some(f => (f.mech || []).length);
+		if (hasMech) wrap.append(renderMechSummary(data));
+		(data.floors || []).forEach(fl => {
+			const mech = fl.mech || [];
+			const noEnemy = !(fl.enemies || []).length;
+			if (hasMech && state.showMech && (mech.length || noEnemy)) wrap.append(renderFloorMech(fl, mech));
+			(fl.enemies || []).forEach(en => {
 			const info = teamInfo(floorStage(fl));
 			// 这一层的队伍 HP（含熟成、开技 HP 上限、受击前 HP%）
 			const start = info ? Math.floor(info.maxHp * state.startHp / 100) : 0;
@@ -299,15 +337,49 @@
 							el('span', { class: 'mypdc-dg-diff' }, r.survived ? `剩 ${fmt(r.remain)}` : `差 ${fmt(r.taken - r.start + 1)}`)) : null)));
 			});
 			wrap.append(el('div', { class: 'mypdc-dg-enemy' }, headIcon(en.cardId, en.attr), rows));
-		}));
-		if (!(data.floors || []).some(f => (f.enemies || []).length)) wrap.append(el('p', null, '这个关卡还没有录入敌人。'));
+			});
+		});
+		if (!(data.floors || []).some(f => (f.enemies || []).length)) wrap.append(el('p', { class: 'mypdc-dg-note' }, '这个关卡还没有录入敌人和伤害，暂时只显示行动轴。'));
 		return wrap;
+	}
+
+	// 行动轴：组队速查（每种要准备的技能在哪几层）
+	function mechKinds(m) {
+		const ks = new Set([m.k]);
+		Object.entries(MECH_ALSO).forEach(([k, re]) => { if (re.test(m.t || '')) ks.add(k); });
+		return ks;
+	}
+	function renderMechSummary(data) {
+		const by = new Map(MECHS.map(m => [m[0], []]));
+		(data.floors || []).forEach(fl => {
+			const ks = new Set();
+			(fl.mech || []).forEach(m => mechKinds(m).forEach(k => ks.add(k)));
+			ks.forEach(k => by.get(k)?.includes(fl.name) || by.get(k)?.push(fl.name));
+		});
+		const box = el('div', { class: 'mypdc-dg-mechsum' },
+			el('div', { class: 'mypdc-dg-mechsum-head' }, el('b', null, '组队速查'),
+				el('label', null, el('input', { type: 'checkbox', checked: state.showMech, onchange: e => { state.showMech = e.target.checked; saveState(); render(); } }), ' 每层显示行动轴')),
+			el('div', { class: 'mypdc-dg-mechsum-list' }, MECHS.filter(m => by.get(m[0]).length).map(m => el('span', { class: 'mypdc-dg-mechsum-item' },
+				el('span', { class: `mypdc-dg-mk mypdc-dg-mk-${m[3]}` }, m[1]), m[2] + ' ', el('span', { class: 'mypdc-dg-mechsum-floors' }, by.get(m[0]).join('、'))))));
+		box.append(el('details', { class: 'mypdc-dg-legend' }, el('summary', null, '图例'),
+			el('div', null, '“留／就绪”表示技能要先准备好；“开／解”表示到标注的时点使用。白盾写作“面数 × 每面耐久”，伤害为减伤前数值。',
+				'“当前 HP 的 N%”这类比例先制要在上一层击杀前就开好减伤。先清 Buff（虚无波动）再攻击时，按主动盾已消失计算。箭头表示结算顺序。')));
+		return box;
+	}
+	function renderFloorMech(fl, mech) {
+		return el('div', { class: 'mypdc-dg-floor' + (mech.length ? '' : ' mypdc-dg-floor-empty') },
+			el('span', { class: 'mypdc-dg-floor-name' }, fl.name || '-'),
+			mech.length ? el('div', { class: 'mypdc-dg-mechs' }, mech.map(m => {
+				const k = MECH[m.k] || MECH.danger;
+				return el('div', { class: 'mypdc-dg-mech' }, el('span', { class: `mypdc-dg-mk mypdc-dg-mk-${k[3]}`, title: k[2] }, k[1]),
+					el('span', { class: 'mypdc-dg-mech-t' }, m.t || ''), m.w ? el('span', { class: 'mypdc-dg-mech-w' }, m.w) : null);
+			})) : el('span', { class: 'mypdc-dg-mech-w' }, (fl.enemies || []).length ? '' : '—'));
 	}
 
 	// ---------- 管理员编辑 ----------
 	function newSkill() { return { name: '', pre: false, damage: 0, hits: 1, attr: -1, type: 'normal', tags: [], note: '' }; }
 	function newEnemy() { return { name: '', cardId: 0, attr: 0, skills: [newSkill()] }; }
-	function newFloor() { return { name: '1F', enemies: [newEnemy()] }; }
+	function newFloor() { return { name: '1F', enemies: [newEnemy()], mech: [] }; }
 
 	function renderEditor() {
 		const d = editing;
@@ -329,6 +401,7 @@
 				[[0, '无'], [1, '陽の加護'], [2, '陰の加護']].map(([v, t]) => el('option', { value: v, selected: (data.benefit || 0) === v }, t)))),
 			el('label', { title: '超重力：攻击力倍率，例如 0.0002；没有就留空' }, '超重力 攻击× ',
 				el('input', { type: 'number', min: 0, step: 'any', value: data.atkRate || '', placeholder: '无', style: 'width:7em', oninput: e => { const v = +e.target.value; if (v > 0 && v < 1) data.atkRate = v; else delete data.atkRate; } }))),
+			el('label', { class: 'mypdc-dg-field' }, '区域（关卡选单分组用） ', inp(data, 'area', { style: 'width:10em' })),
 			el('label', { class: 'mypdc-dg-field' }, '关卡说明 ', el('textarea', { rows: 2, oninput: e => { data.note = e.target.value; } }, data.note || '')));
 
 		data.floors.forEach((fl, fi) => {
@@ -339,6 +412,16 @@
 						el('input', { type: 'number', min: 0, value: fl.stage || '', placeholder: '自动', style: 'width:4em', oninput: e => { fl.stage = +e.target.value || 0; } })),
 					btn('↑', () => move(data.floors, fi, -1)), btn('↓', () => move(data.floors, fi, 1)),
 					btn('删除这层', () => { if (confirm(`删除“${fl.name}”整层？`)) data.floors.splice(fi, 1); }, 'mypdc-dg-danger')));
+			// 行动轴
+			const mechBox = el('div', { class: 'mypdc-dg-edit-mechs' });
+			(fl.mech = fl.mech || []).forEach((m, mi) => mechBox.append(el('div', { class: 'mypdc-row' },
+				el('select', { onchange: e => { m.k = e.target.value; render(); } }, MECHS.map(x => el('option', { value: x[0], selected: m.k === x[0] }, x[1] + ' ' + x[2]))),
+				inp(m, 't', { placeholder: '做什么（例如：解觉醒 2 回合）', style: 'width:14em' }),
+				inp(m, 'w', { placeholder: '什么时候（例如：先制后）', style: 'width:16em' }),
+				btn('↑', () => move(fl.mech, mi, -1)), btn('↓', () => move(fl.mech, mi, 1)),
+				btn('×', () => fl.mech.splice(mi, 1), 'mypdc-dg-danger'))));
+			mechBox.append(btn('＋行动轴', () => fl.mech.push({ k: 'awoken', t: '', w: '' })));
+			fbox.append(mechBox);
 			(fl.enemies = fl.enemies || []).forEach((en, ei) => {
 				const icon = headIcon(en.cardId, en.attr);
 				const ebox = el('div', { class: 'mypdc-dg-edit-enemy' },
