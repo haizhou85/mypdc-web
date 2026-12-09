@@ -135,5 +135,5 @@
 		return b;
 	}
 
-	MyPDC.refteams = { box, fetchDb, teamsOf };
+	MyPDC.refteams = { box, fetchDb, teamsOf, loadTeam };
 })();

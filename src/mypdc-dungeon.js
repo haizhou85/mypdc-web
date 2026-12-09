@@ -228,6 +228,7 @@
 				body.append(renderTeam());
 				const rt = MyPDC.refteams && cur ? MyPDC.refteams.box() : null;
 				if (rt) body.append(rt);
+				if (MyPDC.suggest && cur) body.append(MyPDC.suggest.box());
 				if (MyPDC.check && cur) body.append(MyPDC.check.box());
 				if (MyPDC.damage) body.append(MyPDC.damage.box());
 				if (cur) body.append(renderDungeon(cur.data || {}));

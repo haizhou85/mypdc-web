@@ -892,3 +892,22 @@ body.mypdc-capturing .team-latents .latents::before { content: none !important; 
 .mypdc-rt-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; margin-top: 3px; }
 .mypdc-rt-title { font-weight: bold; overflow-wrap: anywhere; }
 .mypdc-rt-by { color: #888; }
+
+/* 组队建议 */
+.mypdc-sg > summary { cursor: pointer; font-weight: bold; }
+.mypdc-sg-src { font-size: 12px; color: #888; margin: 4px 0; }
+.mypdc-sg-needs { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; margin: 4px 0 8px; }
+.mypdc-sg-team { margin: 4px 0 6px; }
+.mypdc-sg-slots { margin-top: 6px; }
+.mypdc-sg-slot { display: flex; gap: 6px; align-items: flex-start; padding: 3px 0; border-top: 1px solid rgba(128,128,128,.15); font-size: 13px; }
+.mypdc-sg-pos { flex: none; width: 3em; color: #888; font-size: 12px; padding-top: 8px; }
+.mypdc-sg-slot > .mypdc-dg-head { flex: none; }
+.mypdc-sg-body { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.mypdc-sg-tags { color: #666; font-size: 12px; }
+.mypdc-sg-nobox { color: #d32f2f; }
+.mypdc-sg-alts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: #888; margin-top: 2px; }
+.mypdc-sg-alt { display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px 1px 1px; border: 1px solid rgba(128,128,128,.3); border-radius: 6px; background: transparent; color: inherit; font-size: 11px; cursor: pointer; max-width: 11em; }
+.mypdc-sg-alt > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mypdc-sg-slot > .mypdc-dg-head { width: 40px; height: 40px; margin-top: 0; }
+.mypdc-sg-alt .mypdc-dg-head { width: 28px; height: 28px; margin-top: 0; }
+.mypdc-sg-alt .mypdc-dg-head .monster, .mypdc-sg-alt .mypdc-dg-head a { zoom: .28; }
