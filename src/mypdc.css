@@ -911,3 +911,43 @@ body.mypdc-capturing .team-latents .latents::before { content: none !important; 
 .mypdc-sg-slot > .mypdc-dg-head { width: 40px; height: 40px; margin-top: 0; }
 .mypdc-sg-alt .mypdc-dg-head { width: 28px; height: 28px; margin-top: 0; }
 .mypdc-sg-alt .mypdc-dg-head .monster, .mypdc-sg-alt .mypdc-dg-head a { zoom: .28; }
+
+/* 对策时间轴 */
+.mypdc-pl-views { display: inline-flex; border: 1px solid #b9b0e8; border-radius: 6px; overflow: hidden; }
+.mypdc-pl-view { border: 0; background: transparent; color: inherit; padding: 2px 8px; font-size: 12px; cursor: pointer; }
+.mypdc-pl-view.on { background: #b9b0e8; color: #222; font-weight: bold; }
+.mypdc-pl { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.mypdc-pl-quiet { font-size: 12px; color: #888; padding: 2px 8px; border-left: 3px solid rgba(128,128,128,.3); }
+.mypdc-pl-floor { border: 1px solid rgba(128,128,128,.3); border-left: 4px solid #2e9d3a; border-radius: 6px; overflow: hidden; }
+.mypdc-pl-floor.mypdc-pl-info { border-left-color: #1e88e5; }
+.mypdc-pl-floor.mypdc-pl-warn { border-left-color: #ef6c00; }
+.mypdc-pl-floor.mypdc-pl-bad { border-left-color: #d32f2f; }
+.mypdc-pl-head { display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: rgba(185,176,232,.22); flex-wrap: wrap; }
+.mypdc-pl-fname { font-weight: bold; font-size: 15px; min-width: 2.6em; }
+.mypdc-pl-st { flex: none; }
+.mypdc-pl-enemies { display: flex; align-items: center; gap: 3px; flex: 1; min-width: 0; }
+.mypdc-pl-enemies .mypdc-dg-head { width: 30px; height: 30px; margin: 0; }
+.mypdc-pl-enemies .mypdc-dg-head > .monster { zoom: .3; }
+.mypdc-pl-enemies .mypdc-dg-noicon { font-size: 11px; }
+.mypdc-pl-enames { font-size: 12px; color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; margin-left: 3px; }
+.mypdc-pl-rows { display: flex; flex-direction: column; }
+.mypdc-pl-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; padding: 5px 8px; border-top: 1px solid rgba(128,128,128,.15); font-size: 13px; }
+.mypdc-pl-act { color: #555; overflow-wrap: anywhere; }
+.mypdc-pl-lbl { display: inline-block; font-size: 11px; color: #fff; background: #888; border-radius: 3px; padding: 0 3px; margin-right: 4px; }
+.mypdc-pl-do { overflow-wrap: anywhere; }
+.mypdc-pl-res { font-size: 12px; margin-top: 2px; padding: 1px 4px; border-radius: 4px; }
+.mypdc-pl-skills, .mypdc-pl-more { padding: 4px 8px; border-top: 1px dashed rgba(128,128,128,.25); font-size: 12px; }
+.mypdc-pl-more summary { cursor: pointer; color: #888; }
+.mypdc-pl-sub { font-size: 11px; color: #888; margin-bottom: 2px; }
+.mypdc-pl-skill { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.5em; gap: 6px; align-items: center; padding: 1px 0; }
+.mypdc-pl-skname { overflow-wrap: anywhere; }
+.mypdc-pl-dmg { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mypdc-pl-skill .mypdc-dg-taken { font-size: 12px; }
+@media (max-width: 600px) {
+	.mypdc-pl-row { grid-template-columns: 1fr; gap: 2px; }
+	.mypdc-pl-act { font-size: 12px; }
+	.mypdc-pl-skill { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 0; padding: 2px 0; }
+	.mypdc-pl-skname { grid-column: 1 / -1; }
+	.mypdc-pl-dmg { grid-column: 2; }
+	.mypdc-pl-enames { display: none; }
+}

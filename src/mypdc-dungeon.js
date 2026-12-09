@@ -47,7 +47,7 @@
 	// 属性减伤潜觉：普通 1%（id 6~10）、+版 2.5%（id 32~36）
 	const LATENT = [[6, 7, 8, 9, 10], [32, 33, 34, 35, 36]];
 
-	const state = Object.assign({ id: 0, teamIdx: 0, awokenBind: false, includeProb: false, startHp: 100, brokens: 0, showMech: true }, load('dungeon-state', {}));
+	const state = Object.assign({ id: 0, teamIdx: 0, awokenBind: false, includeProb: false, startHp: 100, brokens: 0, showMech: true, view: 'plan' }, load('dungeon-state', {}));
 	const saveState = () => save('dungeon-state', Object.assign({}, state, { brokens: 0 }));
 
 	let list = null;        // 关卡列表
@@ -310,6 +310,10 @@
 		if (cur?.data?.note) wrap.append(el('div', { class: 'mypdc-dg-note' }, cur.data.note));
 		const hasMech = (data.floors || []).some(f => (f.mech || []).length);
 		if (hasMech) wrap.append(renderMechSummary(data));
+		if (hasMech && state.view !== 'detail') {
+			wrap.append(renderPlan(data));
+			return wrap;
+		}
 		(data.floors || []).forEach(fl => {
 			const mech = fl.mech || [];
 			const noEnemy = !(fl.enemies || []).length;
@@ -347,6 +351,85 @@
 		return wrap;
 	}
 
+
+	// ---------- 对策时间轴：每层“敌人做什么 → 我方怎么应对”，并标出当前队伍能不能做到 ----------
+	const ST_ICON = { ok: '✅', warn: '⚠️', bad: '❌', info: 'ℹ️' };
+	const ST_RANK = { ok: 0, info: 1, warn: 2, bad: 3 };
+	function renderPlan(data) {
+		const box = el('div', { class: 'mypdc-pl' });
+		let chk = null;
+		try { chk = MyPDC.check ? MyPDC.check.run() : null; } catch (e) { console.error(e); }
+		const byMech = new Map();
+		(chk?.rows || []).forEach(r => { if (!byMech.has(r.mech)) byMech.set(r.mech, []); byMech.get(r.mech).push(r); });
+		if (!chk) box.append(el('div', { class: 'mypdc-dg-note' }, teamInfo(1) ? '技能资料读取中，稍后会显示每层的检查结果。' : '编好队伍后，每层会显示当前队伍能不能应对（✅ ⚠️ ❌）。'));
+		let quiet = [];
+		const flushQuiet = () => {
+			if (!quiet.length) return;
+			box.append(el('div', { class: 'mypdc-pl-quiet' }, el('b', null, quiet.join('、')), ' 没有要特别准备的'));
+			quiet = [];
+		};
+		(data.floors || []).forEach(fl => {
+			const mech = fl.mech || [];
+			const enemies = fl.enemies || [];
+			const info = teamInfo(floorStage(fl));
+			// 敌人技能：先制、扛不住、带封觉醒等附加效果、无视减伤的列出来，其余收起
+			const skills = [];
+			enemies.forEach(en => (en.skills || []).forEach(sk => {
+				const attr = skillAttr(sk, en);
+				const r = info && sk.damage > 0 ? hit(info, sk, attr, 0) : null;
+				const key = sk.pre || (r && !r.survived) || (sk.tags || []).length || sk.type === 'fixed';
+				skills.push({ en, sk, attr, r, key });
+			}));
+			const keyN = skills.filter(x => x.key).length;
+			if (!mech.length && !keyN) { quiet.push(fl.name || '-'); return; }
+			flushQuiet();
+			let worst = 'ok';
+			const bump = s => { if (ST_RANK[s] > ST_RANK[worst]) worst = s; };
+			// 对策行
+			const rows = mech.map(m => {
+				const k = MECH[m.k] || MECH.danger;
+				const res = byMech.get(m) || [];
+				res.forEach(r => bump(r.status));
+				return el('div', { class: 'mypdc-pl-row' },
+					el('div', { class: 'mypdc-pl-act' }, el('span', { class: 'mypdc-pl-lbl' }, '敌'), m.w || '—'),
+					el('div', { class: 'mypdc-pl-do' },
+						el('div', null, el('span', { class: `mypdc-dg-mk mypdc-dg-mk-${k[3]}`, title: k[2] }, k[1]), ' ', el('b', null, m.t || '')),
+						res.map(r => el('div', { class: `mypdc-pl-res mypdc-chk-${r.status}` }, ST_ICON[r.status] + ' ',
+							r.text && r.text !== m.t ? r.text : (r.status === 'ok' ? '能应对' : ''),
+							r.who ? el('span', { class: 'mypdc-chk-who' }, ' · ' + r.who) : null))));
+			});
+			const skillLine = x => {
+				const { sk, attr, r } = x;
+				if (r && !r.survived) bump('bad');
+				const dmgText = !(sk.damage > 0) ? '' : sk.type === 'gravity' ? `重力 ${sk.damage}%` : fmt(sk.damage) + (sk.hits > 1 ? ` (${sk.hits}段)` : '');
+				return el('div', { class: 'mypdc-pl-skill' + (sk.pre ? ' mypdc-dg-pre' : '') },
+					el('span', { class: 'mypdc-pl-skname' }, sk.pre ? el('span', { class: 'mypdc-dg-pretag' }, '先制') : null, ' ', sk.name || '技能',
+						sk.type === 'fixed' ? el('span', { class: 'mypdc-dg-tag mypdc-dg-tag-red' }, '无视减伤') : null,
+						(sk.tags || []).map(t => TAG[t] ? el('span', { class: `mypdc-dg-tag mypdc-dg-tag-${TAG[t][2]}` }, TAG[t][1]) : null),
+						sk.note ? el('span', { class: 'mypdc-dg-skill-note' }, ' ' + sk.note) : null),
+					dmgText ? el('span', { class: `mypdc-pl-dmg mypdc-attr-${attr}` }, ATTR[attr] + ' ' + dmgText) : null,
+					r ? el('span', { class: 'mypdc-dg-taken ' + (r.survived ? 'ok' : 'dead') }, r.survived ? `剩 ${fmt(r.remain)}` : `差 ${fmt(r.taken - r.start + 1)}`) : null);
+			};
+			const keySk = skills.filter(x => x.key), restSk = skills.filter(x => !x.key);
+			const card = el('div', { class: 'mypdc-pl-floor' });
+			const start = info ? Math.floor(info.maxHp * state.startHp / 100) : 0;
+			card.append(el('div', { class: 'mypdc-pl-head' },
+				el('span', { class: 'mypdc-pl-fname' }, fl.name || '-'),
+				el('span', { class: 'mypdc-pl-enemies' }, enemies.map(en => { const h = headIcon(en.cardId, en.attr); h.title = en.name || cardName(en.cardId); return h; }),
+					el('span', { class: 'mypdc-pl-enames' }, enemies.map(en => (en.name || cardName(en.cardId) || '').split('・').pop()).filter(Boolean).join(' / '))),
+				info && enemies.length ? el('span', { class: 'mypdc-dg-stagehp' }, `HP ${fmt(start)}`) : null));
+			if (rows.length) card.append(el('div', { class: 'mypdc-pl-rows' }, rows));
+			if (keySk.length) card.append(el('div', { class: 'mypdc-pl-skills' }, el('div', { class: 'mypdc-pl-sub' }, '敌人技能（先制、扛不住、附加效果）'), keySk.map(skillLine)));
+			if (restSk.length) card.append(el('details', { class: 'mypdc-pl-more' }, el('summary', null, `其余 ${restSk.length} 个技能（都扛得住）`), restSk.map(skillLine)));
+			if (!enemies.length && mech.length) card.append(el('div', { class: 'mypdc-pl-sub' }, '这一层还没有录入敌人伤害'));
+			card.classList.add('mypdc-pl-' + worst);
+			card.querySelector('.mypdc-pl-head').prepend(el('span', { class: 'mypdc-pl-st' }, chk || worst === 'bad' ? ST_ICON[worst] : ''));
+			box.append(card);
+		});
+		flushQuiet();
+		return box;
+	}
+
 	// 行动轴：组队速查（每种要准备的技能在哪几层）
 	function mechKinds(m) {
 		const ks = new Set([m.k]);
@@ -362,7 +445,10 @@
 		});
 		const box = el('div', { class: 'mypdc-dg-mechsum' },
 			el('div', { class: 'mypdc-dg-mechsum-head' }, el('b', null, '组队速查'),
-				el('label', null, el('input', { type: 'checkbox', checked: state.showMech, onchange: e => { state.showMech = e.target.checked; saveState(); render(); } }), ' 每层显示行动轴')),
+				el('span', { class: 'mypdc-pl-views' }, [['plan', '对策时间轴'], ['detail', '伤害明细']].map(([v, t]) => el('button', {
+					type: 'button', class: 'mypdc-pl-view' + ((state.view || 'plan') === v ? ' on' : ''), onclick: () => { state.view = v; saveState(); render(); },
+				}, t))),
+				state.view === 'detail' ? el('label', null, el('input', { type: 'checkbox', checked: state.showMech, onchange: e => { state.showMech = e.target.checked; saveState(); render(); } }), ' 每层显示行动轴') : null),
 			el('div', { class: 'mypdc-dg-mechsum-list' }, MECHS.filter(m => by.get(m[0]).length).map(m => el('span', { class: 'mypdc-dg-mechsum-item' },
 				el('span', { class: `mypdc-dg-mk mypdc-dg-mk-${m[3]}` }, m[1]), m[2] + ' ', el('span', { class: 'mypdc-dg-mechsum-floors' }, by.get(m[0]).join('、'))))));
 		box.append(el('details', { class: 'mypdc-dg-legend' }, el('summary', null, '图例'),
