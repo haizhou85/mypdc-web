@@ -5,7 +5,9 @@
 // 所以图标不会错位；图片都已在页面上载入过，生成通常在几十毫秒内完成。
 const MyPDCTeamImg = (function () {
 	const COL = 100, GAP = 4, PAD = 10;
-	const LAT = 24, LAT_GAP = 1; // 潜觉小图标：每队员 4 列 × 2 行
+	const LAT = 22, LAT_GAP = 3; // 潜觉格子：和网页一样 2 行 × 4 列（没开 8 格时 3 列），大潜觉占多格
+	const LAT_H = LAT * 2 + LAT_GAP;
+	const SPAN = { 1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [3, 2] }; // 占几列 × 几行（同上游 CSS）
 	const BG = '#ffffff';
 	const SCALE = 1.5; // 输出 960 宽：手机上文字清晰，文件仍然很小
 
@@ -97,9 +99,22 @@ const MyPDCTeamImg = (function () {
 			i = idx(li, i);
 			const ul = li.querySelector('.latent-ul');
 			if (!(team[0][i]?.id > 0) || !ul || ul.classList.contains('display-none')) return []; // 没潜觉时上游只隐藏，不清掉上一队的图标
-			return [...ul.querySelectorAll('.latent-icon[data-latent-icon]')].filter(x => getComputedStyle(x).display !== 'none').map(x => ({
-				icon: sprite(x, '::before'), color: firstColor(getComputedStyle(x).backgroundImage),
-			}));
+			const cols = ul.classList.contains('block-8') ? 4 : 3;
+			// 按上游的 grid（grid-auto-flow: column dense）排位置
+			const used = [];
+			const free = (c, r, w, h) => { if (c + w > cols || r + h > 2) return false; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (used[(c + i) * 2 + r + j]) return false; return true; };
+			const items = [];
+			[...ul.querySelectorAll('.latent-icon[data-latent-icon]')].filter(x => getComputedStyle(x).display !== 'none').forEach(x => {
+				const hole = Number(x.dataset.latentHole) || 1;
+				const [w, h] = SPAN[hole] || SPAN[1];
+				for (let c = 0; c < cols; c++) for (let r = 0; r < 2; r++) {
+					if (!free(c, r, w, h)) continue;
+					for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) used[(c + i) * 2 + r + j] = true;
+					items.push({ c, r, w, h, cols, k: hole === 6 ? 1.5 : hole === 4 ? 1.2 : 1, icon: sprite(x, '::before'), color: firstColor(getComputedStyle(x).backgroundImage) });
+					return;
+				}
+			});
+			return items;
 		});
 		const badgeEl = bigbox.querySelector('.team-badge');
 		const badge = badgeEl && Number(team[2]) > 1 ? [sprite(badgeEl), sprite(badgeEl, '::before')] : null;
@@ -121,11 +136,11 @@ const MyPDCTeamImg = (function () {
 	const widthOf = d => PAD * 2 + d.n * COL + (d.n - 1) * GAP;
 	function heightOf(d) {
 		const hasAssist = d.assists.some(Boolean);
-		const latRows = Math.max(0, ...d.latents.map(l => Math.ceil(l.length / 4)));
+		const latRows = d.latents.some(l => l.length);
 		let h = PAD;
 		if (d.badge || d.title) h += 50;
 		if (hasAssist) h += COL + 6;
-		if (latRows) h += latRows * (LAT + LAT_GAP) + 4;
+		if (latRows) h += LAT_H + 5;
 		h += COL + PAD;
 		return h;
 	}
@@ -170,14 +185,16 @@ const MyPDCTeamImg = (function () {
 			d.assists.forEach((c, i) => { if (c) ok = drawCard(g, c, colX(i), y, false) && ok; });
 			y += COL + 6;
 		}
-		const latRows = Math.max(0, ...d.latents.map(l => Math.ceil(l.length / 4)));
-		if (latRows) {
-			d.latents.forEach((list, i) => list.forEach((l, k) => {
-				const lx = colX(i) + (k % 4) * (LAT + LAT_GAP) + 1, ly = y + Math.floor(k / 4) * (LAT + LAT_GAP);
-				g.fillStyle = l.color; roundRect(g, lx, ly, LAT, LAT, 4); g.fill();
-				ok = draw(g, l.icon, lx, ly, LAT, LAT) && ok;
+		if (d.latents.some(l => l.length)) {
+			d.latents.forEach((list, i) => list.forEach(l => {
+				const gridW = l.cols * LAT + (l.cols - 1) * LAT_GAP;
+				const lx = colX(i) + Math.round((COL - gridW) / 2) + l.c * (LAT + LAT_GAP), ly = y + l.r * (LAT + LAT_GAP);
+				const w = l.w * LAT + (l.w - 1) * LAT_GAP, h = l.h * LAT + (l.h - 1) * LAT_GAP;
+				g.fillStyle = l.color; roundRect(g, lx, ly, w, h, 4); g.fill();
+				const s = Math.round(LAT * l.k);
+				ok = draw(g, l.icon, lx + (w - s) / 2, ly + (h - s) / 2, s, s) && ok;
 			}));
-			y += latRows * (LAT + LAT_GAP) + 4;
+			y += LAT_H + 5;
 		}
 		d.members.forEach((c, i) => { ok = drawCard(g, c, colX(i), y, true) && ok; });
 		return ok;
