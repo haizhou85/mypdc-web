@@ -317,126 +317,41 @@
 			el('button', { type: 'button', class: 'mypdc-team-collage-btn', onclick: makeCollage }, '🖼 生成合集图片'),
 			el('button', { type: 'button', onclick: () => { picked.clear(); listBox.querySelectorAll('.mypdc-team-pick').forEach(c => { c.checked = false; }); listBox.querySelectorAll('.mypdc-team-picked').forEach(r => r.classList.remove('mypdc-team-picked')); updatePickBar(); } }, '清空'));
 	}
-	const sleep = ms => new Promise(r => setTimeout(r, ms));
-	async function waitImages(root) { // 等头像、潜觉等背景图载入
-		const urls = new Set();
-		root.querySelectorAll('*').forEach(n => {
-			const bg = getComputedStyle(n).backgroundImage;
-			(bg.match(/url\("?([^")]+)"?\)/g) || []).forEach(u => urls.add(u.replace(/^url\("?|"?\)$/g, '')));
-		});
-		await Promise.all([...urls].map(u => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = u; })));
-	}
-	// 徽章：底框和图案都是固定像素的贴图，直接切出来画（比 html2canvas 快）
-	const imgCache = new Map();
-	function loadImg(url) {
-		if (!imgCache.has(url)) imgCache.set(url, new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }));
-		return imgCache.get(url);
-	}
-	async function drawBadge(badge) {
-		const W = badge.offsetWidth || 102, H = badge.offsetHeight || 76;
-		const c = document.createElement('canvas');
-		c.width = W * 2; c.height = H * 2;
-		const g = c.getContext('2d');
-		g.scale(2, 2);
-		for (const cs of [getComputedStyle(badge), getComputedStyle(badge, '::before')]) {
-			const m = cs.backgroundImage.match(/url\("?([^")]+)"?\)/);
-			if (!m) continue;
-			const [px, py] = cs.backgroundPosition.split(' ').map(v => (v.endsWith('%') ? 0 : -parseFloat(v) || 0));
-			try {
-				const img = await loadImg(m[1]);
-				const w = parseFloat(cs.width) || W, h = parseFloat(cs.height) || H;
-				g.drawImage(img, px, py, w, h, 0, 0, w, h);
-			} catch (e) { /* 图片读不到就跳过 */ }
-		}
-		return c;
-	}
+	// 每队依次载入到编队区，直接从页面上的贴图画出（见 mypdc-teamimg.js），最后拼成一张
 	async function makeCollage() {
-		if (typeof html2canvas !== 'function' || typeof formation === 'undefined') return;
+		if (typeof formation === 'undefined' || typeof MyPDCTeamImg === 'undefined') return;
 		const list = [...picked.values()];
 		const overlay = el('div', { class: 'mypdc-collage-overlay' }, el('div', { class: 'mypdc-collage-msg' }, '准备中…'));
 		document.body.append(overlay);
 		const msg = overlay.firstChild;
 		const saved = JSON.parse(JSON.stringify(formation.getPdfQrObj(false).d));
-		const savedScroll = window.scrollY;
-		lib.classList.add('display-none');
-		MyPDC.capturing = true; // 手机上队伍区用 zoom 缩放，截图时先恢复原尺寸
-		document.body.classList.add('mypdc-capturing');
-		document.querySelectorAll('[style*="zoom"]').forEach(n => { if (n.closest('.formation-box') || n.matches('.formation-box')) n.style.zoom = ''; });
-		const scaler = document.querySelector('.mypdc-scale-inner');
-		const savedTransform = scaler?.style.transform;
-		if (scaler) scaler.style.transform = 'none';
-		let stage = null;
 		try {
 			msg.textContent = '读取队伍…';
 			const fulls = await Promise.all(list.map(x => api(`/api/teams/${x.id}`)));
-			// 每载入一队就把“辅助、潜觉、队员”那块复制到临时区域，最后只截一次图
+			const parts = [];
 			for (let i = 0; i < list.length; i++) {
 				msg.textContent = `载入队伍 ${i + 1} / ${list.length}…`;
 				const t = fulls[i];
 				formation.loadObj(); // 先清空：原网站载入时遇到空位（0）不会清掉上一队的队员
 				formation.loadObj(t.data);
 				refreshAll(formation);
-				// 等页面刷新完（部分头像是在下一轮才更新的），再复制
-				await new Promise(r => requestAnimationFrame(() => setTimeout(r, 60)));
-				const box = document.querySelector('.formation-box .team-bigbox .team-box');
-				await waitImages(box);
-				const badge = document.querySelector('.formation-box .team-bigbox .team-badge');
-				if (!stage) {
-					stage = el('div', { class: 'mypdc-collage-stage' });
-					stage.style.width = (box.offsetWidth + 16) + 'px'; // 每块左右各 8px 内边距
-					box.parentNode.append(stage);
-				}
-				const head = el('div', { class: 'mypdc-collage-head' });
-				if (badge && Number(formation.teams[0][2])) head.append(await drawBadge(badge));
-				head.append(el('span', { class: 'mypdc-collage-title' }, t.title || `#${t.id}`));
-				stage.append(el('div', { class: 'mypdc-collage-block' }, head, box.cloneNode(true)));
+				// 等页面刷新完（部分头像是在下一轮才更新的）
+				await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+				const box = document.querySelector('.formation-box .team-bigbox');
+				parts.push(MyPDCTeamImg.collect(box, 0, t.title || `#${t.id}`));
 			}
 			msg.textContent = '生成图片…';
-			document.querySelectorAll('.formation-box, .formation-box [style*="zoom"]').forEach(n => { n.style.zoom = ''; });
-			await waitImages(stage);
-			const only = target => node => node !== document.body && document.body.contains(node) && !node.contains(target) && !target.contains(node);
-			// 每队分别截图（只复制这一块，跳过页面其他元素）；输出宽 750（手机宽度）
-			const W = 750;
-			const blocks = [...stage.children];
-			const scale = W / stage.offsetWidth;
-			const shots = [];
-			for (let i = 0; i < blocks.length; i++) {
-				msg.textContent = `生成图片 ${i + 1} / ${blocks.length}…`;
-				shots.push(await html2canvas(blocks[i], { backgroundColor: '#ffffff', scale, logging: false, imageTimeout: 8000, ignoreElements: only(blocks[i]) }));
-			}
-			const c = document.createElement('canvas');
-			c.width = W; c.height = shots.reduce((a, x) => a + Math.round(x.height * W / x.width), 0);
-			const g = c.getContext('2d');
-			g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
-			let y = 0;
-			shots.forEach(x => { const h = Math.round(x.height * W / x.width); g.drawImage(x, 0, y, W, h); y += h; });
-			const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-			showCollage(URL.createObjectURL(blob), list.length);
+			const c = await MyPDCTeamImg.composeAsync(parts);
+			if (!c) throw new Error('图片载入失败');
+			MyPDCTeamImg.showPreview(MyPDCTeamImg.canvasToFile(c, `队伍合集-${list.length}队`));
 		} catch (e) {
 			window.alert('生成失败：' + e.message); // eslint-disable-line no-alert
 		} finally {
-			stage?.remove();
 			formation.loadObj();
 			formation.loadObj(saved);
 			refreshAll(formation);
-			if (scaler) scaler.style.transform = savedTransform || '';
-			MyPDC.capturing = false;
-			document.body.classList.remove('mypdc-capturing');
-			window.dispatchEvent(new Event('resize'));
-			lib.classList.remove('display-none');
-			window.scrollTo(0, savedScroll);
 			overlay.remove();
 		}
-	}
-	function showCollage(url, n) {
-		const name = `队伍合集-${n}队.png`;
-		const box = el('div', { class: 'mypdc-collage-overlay mypdc-collage-result' },
-			el('div', { class: 'mypdc-collage-bar' },
-				el('a', { href: url, download: name, class: 'mypdc-collage-save' }, '⬇ 保存图片'),
-				el('span', { class: 'mypdc-collage-tip' }, '手机上也可以长按图片保存'),
-				el('button', { type: 'button', onclick: () => { box.remove(); URL.revokeObjectURL(url); } }, '关闭')),
-			el('div', { class: 'mypdc-collage-scroll' }, el('img', { src: url, alt: name })));
-		document.body.append(box);
 	}
 
 	// 管理：输入管理密码后可以删除
