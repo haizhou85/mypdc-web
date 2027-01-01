@@ -438,22 +438,31 @@ const MyPDC = (function () {
 	MyPDC.onTeamUpdate(ti => { if (ti >= 0) mark(ti); else (formation?.teams || []).forEach((_, i) => mark(i)); });
 })();
 
-// 竖屏但比手机宽的设备（折叠屏展开竖屏、平板竖屏）：按 700 宽的手机版排版，再放大到整个屏幕
+// 竖屏但比手机宽的设备（折叠屏展开竖屏、平板竖屏）：按 700 宽的手机版排版，再放大到整个屏幕。
+// iPad 分屏 / 小窗口时窗口本身不到 700 宽，按窗口实际宽度排版，否则右边会被裁掉
 (function () {
 	const meta = document.querySelector('meta[name="viewport"]');
 	if (!meta) return;
 	const iOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 	const tail = iOS ? ', maximum-scale=1' : '';
+	// 窗口的实际宽度：可见宽度 × 缩放比例，不受 viewport 设置影响（innerWidth 会跟着变成 700）
+	const windowWidth = () => {
+		const vv = window.visualViewport;
+		return vv ? Math.round(vv.width * vv.scale) : window.innerWidth;
+	};
 	function fit() {
 		const touch = navigator.maxTouchPoints > 0;
 		const portrait = window.matchMedia('(orientation: portrait)').matches;
 		const shortSide = Math.min(screen.width, screen.height);
-		const want = touch && portrait && shortSide > 700 ? 'width=700' + tail : 'width=device-width, initial-scale=1' + tail;
+		const want = touch && portrait && shortSide > 700 && windowWidth() > 700 ? 'width=700' + tail : 'width=device-width, initial-scale=1' + tail;
 		if (meta.content !== want) meta.content = want;
 	}
 	fit();
 	window.addEventListener('orientationchange', () => setTimeout(fit, 100));
 	window.matchMedia('(orientation: portrait)').addEventListener?.('change', fit);
+	// 拖动分屏分隔线、改变窗口大小时方向可能不变，也要重新判断
+	window.addEventListener('resize', fit);
+	window.visualViewport?.addEventListener('resize', fit);
 })();
 
 // 展示信息开关精简：队员觉醒、队员能力；队伍能力统计、队伍觉醒统计（含稀有度/属性/类型计数、觉醒效果、觉醒总计）。
