@@ -177,7 +177,8 @@ const MyPDC = (function () {
 		'.edit-box .setting-box .row-ability',
 		'.edit-box .button-box',
 	];
-	const isPhone = () => window.innerWidth <= 700;
+	// 用 clientWidth：内容比屏幕宽时（三人编队 756 宽），手机和平板的 innerWidth 会被内容撑大，误判成不是手机宽度
+	const isPhone = () => document.documentElement.clientWidth <= 700;
 	function fitOne(node) {
 		node.style.zoom = '';
 		if (MyPDC.capturing || !isPhone() || node.offsetParent === null) return; // 生成图片时不缩放（html2canvas 不支持 zoom）
